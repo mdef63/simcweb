@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>Character Simulation</h2>
+    </div>
+    <div class="card-body">
+        <div class="nav-tabs">
+            <div class="nav-tab active" data-tab="character-tab">Character Data</div>
+            <div class="nav-tab" data-tab="gear-tab">Gear Sets</div>
+            <div class="nav-tab" data-tab="settings-tab">Settings</div>
+            <div class="nav-tab" data-tab="history-tab">History</div>
+        </div>
+
+        <form id="simForm">
+            <!-- Character Data Tab -->
+            <div id="character-tab" class="tab-content">
+                <div class="form-group">
+                    <label class="form-label" for="character_data">Character Data:</label>
+                    <textarea id="character_data" name="character_data" class="form-textarea" placeholder="Paste your character data here...">{{ sample_data }}</textarea>
+                    <div class="form-text text-muted" id="charCounter">0 / 5242880 characters</div>
+                </div>
+
+                <div class="form-group">
+                    <button type="button" id="loadSample" class="btn btn-outline">Load Sample</button>
+                    <button type="button" id="clearData" class="btn btn-warning">Clear</button>
+                    <button type="button" id="parseItems" class="btn btn-primary" disabled>Parse Items</button>
+                </div>
+            </div>
+
+            <!-- Gear Sets Tab -->
+            <div id="gear-tab" class="tab-content hidden">
+                <div id="gearSetsContainer" class="hidden">
+                    <div class="form-group">
+                        <button type="button" id="addGearSet" class="btn btn-success">Add Gear Set</button>
+                    </div>
+                    <div id="gearSetsList">
+                        <!-- Gear sets will be added here -->
+                    </div>
+                </div>
+
+                <div id="noGearSets" class="alert alert-info">
+                    <p>Please parse character data first to configure gear sets.</p>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="settings-tab" class="tab-content hidden">
+                <div class="row">
+                    <div class="col col-4">
+                        <div class="form-group">
+                            <label class="form-label" for="fight_style">Fight Style:</label>
+                            <select id="fight_style" name="fight_style" class="form-select">
+                                {% for style in fight_styles %}
+                                <option value="{{ style.value }}">{{ style.label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col col-4">
+                        <div class="form-group">
+                            <label class="form-label" for="iterations">Iterations:</label>
+                            <select id="iterations" name="iterations" class="form-select">
+                                {% for iter in iterations %}
+                                <option value="{{ iter.value }}">{{ iter.label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col col-4">
+                        <div class="form-group">
+                            <label class="form-label" for="target_error">Target Error:</label>
+                            <select id="target_error" name="target_error" class="form-select">
+                                {% for error in errors %}
+                                <option value="{{ error.value }}">{{ error.label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="custom_options">Custom Options:</label>
+                    <input type="text" id="custom_options" name="custom_options" class="form-control" placeholder="e.g., talents=1234567 ptr=1">
+                    <div class="form-text text-muted">Additional SimulationCraft options (space separated)</div>
+                </div>
+            </div>
+
+            <!-- History Tab -->
+            <div id="history-tab" class="tab-content hidden">
+                <div class="form-group">
+                    <button type="button" id="loadHistory" class="btn btn-primary">Refresh History</button>
+                </div>
+                <div id="history-content">
+                    <p class="text-muted">Loading history...</p>
+                </div>
+            </div>
+
+            <input type="hidden" id="setCount" name="set_count" value="0">
+            <button type="submit" id="submitBtn" class="btn btn-success hidden">Run Simulation</button>
+        </form>
+    </div>
+</div>
+
+<div id="result" class="mt-20"></div>
+{% endblock %}

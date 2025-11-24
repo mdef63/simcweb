@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="results-container">
+    <div class="card">
+        <div class="card-header">
+            <h2>Simulation Results</h2>
+        </div>
+        <div class="card-body">
+            {% if error %}
+            <div class="alert alert-danger">
+                <h3>Error</h3>
+                <p>{{ error }}</p>
+                <a href="{{ url_for('index') }}" class="btn btn-primary">Back to Form</a>
+            </div>
+            {% else %}
+            <div class="results-summary">
+                <div class="row">
+                    <div class="col col-4">
+                        <div class="result-card">
+                            <div class="result-value">{{ summary.fight_style }}</div>
+                            <div class="result-label">Fight Style</div>
+                        </div>
+                    </div>
+                    <div class="col col-4">
+                        <div class="result-card">
+                            <div class="result-value">{{ summary.iterations }}</div>
+                            <div class="result-label">Iterations</div>
+                        </div>
+                    </div>
+                    <div class="col col-4">
+                        <div class="result-card">
+                            <div class="result-value">{{ summary.target_error }}</div>
+                            <div class="result-label">Target Error</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h3>Comparison Results</h3>
+            <div class="table-responsive">
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Set Name</th>
+                            <th>Talents</th>
+                            <th>Average DPS</th>
+                            <th>Min DPS</th>
+                            <th>Max DPS</th>
+                            <th>Delta</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for result in results %}
+                        <tr class="{% if loop.index0 == 0 %}winner{% endif %}">
+                            <td>{{ result.set_name }}</td>
+                            <td title="{{ result.talents }}">{{ result.talents[:20] }}{% if result.talents|length > 20 %}...{% endif %}</td>
+                            <td>{{ "{:,.2f}".format(result.dps.mean) }}</td>
+                            <td>{{ "{:,.2f}".format(result.dps.min) }}</td>
+                            <td>{{ "{:,.2f}".format(result.dps.max) }}</td>
+                            <td class="{% if loop.index0 == 0 %}delta-positive{% else %}delta-negative{% endif %}">
+                                {% if loop.index0 == 0 %}
+                                    +0.00
+                                {% else %}
+                                    -{{ "{:,.2f}".format(results[0].dps.mean - result.dps.mean) }}
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="form-group mt-20">
+                <a href="{{ url_for('index') }}" class="btn btn-primary">New Simulation</a>
+                <button onclick="window.print()" class="btn btn-outline">Print Results</button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.table-responsive {
+    overflow-x: auto;
+}
+
+@media print {
+    .btn {
+        display: none;
+    }
+
+    body {
+        background: white;
+    }
+
+    .card {
+        box-shadow: none;
+        border: 1px solid #ddd;
+    }
+}
+</style>
+{% endblock %}
